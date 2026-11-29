@@ -105,7 +105,8 @@ main:
   # UDP listen port (0: random, a-b: range)
   # A port serves one UDP ASSOCIATE with DST port 0 per client IP at a time,
   # so a fixed port allows one and a range of N ports allows N. Others are
-  # rejected.
+  # rejected. On Windows a port serves one UDP ASSOCIATE at a time, whatever
+  # the client IP and DST port.
 # udp-port: 0
   # UDP listen address (ipv4|ipv6)
 # udp-listen-address: '::1'

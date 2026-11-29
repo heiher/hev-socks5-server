@@ -18,6 +18,8 @@ typedef pthread_mutex_t HevMutex;
 
 #define HEV_MUTEX_INITIALIZER PTHREAD_MUTEX_INITIALIZER
 
+#define HEV_UDP_CONNECT_DEMUX
+
 static inline void
 hev_mutex_lock (HevMutex *mutex)
 {

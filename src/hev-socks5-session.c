@@ -77,14 +77,18 @@ udp_port_alloc (HevSocks5Session *self, const struct sockaddr_in6 *dst)
     if (!beg)
         return 0;
 
+#ifdef HEV_UDP_CONNECT_DEMUX
     if (dst->sin6_port)
         return beg + off;
+#endif
 
     node = hev_malloc0 (sizeof (UdpPortNode));
     if (!node)
         return -1;
 
+#ifdef HEV_UDP_CONNECT_DEMUX
     node->addr = dst->sin6_addr;
+#endif
 
     hev_mutex_lock (&udp_port_mutex);
     for (i = 0; (i < num) && (res < 0); i++) {
