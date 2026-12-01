@@ -63,6 +63,8 @@ hev_socks5_server_main_inner (void)
     hev_socks5_set_tcp_timeout (timeout);
     timeout = hev_config_get_misc_udp_read_write_timeout ();
     hev_socks5_set_udp_timeout (timeout);
+    timeout = hev_config_get_misc_udp_new_timeout ();
+    hev_socks5_set_udp_new_timeout (timeout);
 
     res = hev_config_get_misc_task_stack_size ();
     hev_socks5_set_task_stack_size (res);

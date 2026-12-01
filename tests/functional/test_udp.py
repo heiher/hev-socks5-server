@@ -378,6 +378,38 @@ class UdpConfigTest(ServerTestCase):
                     u, self.t4, self.bed.P_ECHO, b"k")[0], b"k")
                 time.sleep(0.5)
 
+    def test_udp_new_released(self):
+        # one-shot exchanges (e.g. DNS) are released after the new timeout
+        self.server(misc={"udp-new-timeout": 1000,
+                          "udp-read-write-timeout": 60000})
+        for mode in MODES:
+            for host in (self.t4, self.t6):
+                with self.subTest(mode=mode, host=host):
+                    with client.UdpSession(self.proxy, mode=mode) as u:
+                        d = os.urandom(64)
+                        self.assertEqual(client.udp_roundtrip(
+                            u, host, self.bed.P_ECHO, d)[0], d)
+                        t0 = time.time()
+                        self.assertTrue(u.closed_by_server(6.0))
+                        self.assertLess(time.time() - t0, 5.0)
+
+    def test_udp_established_kept(self):
+        # still active after 2 s with replies: the long timeout applies
+        self.server(misc={"udp-new-timeout": 1000,
+                          "udp-read-write-timeout": 60000})
+        for mode in MODES:
+            with self.subTest(mode=mode):
+                with client.UdpSession(self.proxy, mode=mode) as u:
+                    end = time.time() + 2.5
+                    while time.time() < end:
+                        self.assertEqual(client.udp_roundtrip(
+                            u, self.t4, self.bed.P_ECHO, b"stream")[0],
+                            b"stream")
+                        time.sleep(0.5)
+                    self.assertFalse(u.closed_by_server(2.5))
+                    self.assertEqual(client.udp_roundtrip(
+                        u, self.t4, self.bed.P_ECHO, b"again")[0], b"again")
+
     def test_listen_ipv6_only(self):
         # the relay follows the family of the control connection
         self.server(main={"listen-ipv6-only": True})
