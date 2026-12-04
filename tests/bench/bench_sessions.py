@@ -37,7 +37,7 @@ def conn_rate(bed, host, secs, workers, **kw):
 
 
 def run(bed, rep, args):
-    rep.group("sessions")
+    rep.group("tcp sessions")
     # request/response handshake vs everything in one segment, and with
     # username/password authentication
     variants = [("default", {}, {}),
@@ -51,9 +51,11 @@ def run(bed, rep, args):
                 rate = conn_rate(bed, bed.target4, args.duration, workers,
                                  **kw)
                 st = smp.stop()
-                rep.add("sessions", "connections/s x%d (%s)" % (workers, name),
+                rep.add("tcp sessions",
+                        "connections/s x%d (%s)" % (workers, name),
                         rate, "conn/s")
-                rep.add("sessions", "server cpu x%d (%s)" % (workers, name),
+                rep.add("tcp sessions",
+                        "server cpu x%d (%s)" % (workers, name),
                         st["cpu_pct"], "%")
 
     # multi-worker scaling of the connection rate
@@ -61,9 +63,47 @@ def run(bed, rep, args):
         smp.start()
         rate = conn_rate(bed, bed.target4, args.duration, 16)
         st = smp.stop()
-        rep.add("sessions", "connections/s x16 (4 workers)", rate, "conn/s")
-        rep.add("sessions", "server cpu x16 (4 workers)", st["cpu_pct"], "%")
+        rep.add("tcp sessions", "connections/s x16 (4 workers)", rate,
+                "conn/s")
+        rep.add("tcp sessions", "server cpu x16 (4 workers)", st["cpu_pct"],
+                "%")
 
+    idle_rss(bed, rep, "tcp sessions", tcp_open, tcp_confirm)
+    # a UDP session is opened by an association, relayed in both modes
+    for mode in ("udp", "tcp"):
+        group = "udp-in-%s sessions" % mode
+        rep.group(group)
+        idle_rss(bed, rep, group, udp_open, udp_confirm, mode=mode)
+
+
+def tcp_open(bed):
+    s = client.connect(bed.proxy, bed.target4, bed.P_ECHO, timeout=15)
+    s.sendall(b"x")
+    return s
+
+
+def tcp_confirm(bed, s):
+    s.recv(1)
+
+
+def udp_open(bed, mode):
+    u = client.UdpSession(bed.proxy, mode=mode, timeout=15)
+    u.sendto(b"x", bed.target4, bed.P_ECHO)
+    return u
+
+
+def udp_confirm(bed, u):
+    # a datagram may be dropped in a burst of new sessions: resend it
+    for _ in range(5):
+        try:
+            u.recvfrom(0.2)
+            return
+        except TimeoutError:
+            u.sendto(b"x", bed.target4, bed.P_ECHO)
+    raise TimeoutError("no reply from udp session")
+
+
+def idle_rss(bed, rep, group, open_one, confirm, **kw):
     # idle sessions are opened in batches and each batch is confirmed before
     # the next one, so a slow machine cannot overrun the setup path.
     with bl.running(bed, misc={"limit-nofile": 65535}) as (proc, smp):
@@ -74,13 +114,10 @@ def run(bed, rep, args):
             while len(socks) < n:
                 new = []
                 for _ in range(batch):
-                    s = client.connect(bed.proxy, bed.target4, bed.P_ECHO,
-                                       timeout=15)
-                    s.sendall(b"x")
-                    new.append(s)
+                    new.append(open_one(bed, **kw))
                 socks += new
                 for s in new:
-                    s.recv(1)
+                    confirm(bed, s)
             held = bed.proc_stats(proc.pid).get("rss_kb", 0)
             # an idle session releases its stack after 1 s
             time.sleep(IDLE_WAIT)
@@ -95,12 +132,11 @@ def run(bed, rep, args):
             count = len(socks)
             for s in socks:
                 s.close()
-        rep.add("sessions", "rss idle", base / 1024.0, "MiB")
-        rep.add("sessions", "rss with %d sessions" % count, held / 1024.0,
-                "MiB")
+        rep.add(group, "rss idle", base / 1024.0, "MiB")
+        rep.add(group, "rss with %d sessions" % count, held / 1024.0, "MiB")
         if count:
-            rep.add("sessions", "rss per session",
-                    (held - base) / float(count), "KiB")
+            rep.add(group, "rss per session", (held - base) / float(count),
+                    "KiB")
         if count and idle is not None:
-            rep.add("sessions", "rss per idle session (after %gs)" % IDLE_WAIT,
+            rep.add(group, "rss per idle session (after %gs)" % IDLE_WAIT,
                     (idle - base) / float(count), "KiB")
