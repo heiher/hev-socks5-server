@@ -139,7 +139,7 @@ main:
 
 #misc:
   # task stack size (bytes)
-# task-stack-size: 8192
+# task-stack-size: 38192
   # udp socket recv buffer (SO_RCVBUF) size (bytes)
 # udp-recv-buffer-size: 524288
   # number of udp buffers in splice, 1500 bytes per buffer.

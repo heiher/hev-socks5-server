@@ -14,4 +14,7 @@
 #define MINOR_VERSION (14)
 #define MICRO_VERSION (0)
 
+#define TASK_STACK_SIZE (8192)
+#define UDP_BUF_SIZE (1500)
+
 #endif /* __HEV_CONFIG_CONST_H__ */

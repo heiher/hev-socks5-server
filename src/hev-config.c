@@ -18,6 +18,7 @@
 #include "hev-logger.h"
 #include "hev-compat.h"
 #include "hev-config.h"
+#include "hev-config-const.h"
 
 static unsigned int workers;
 static int listen_ipv6_only;
@@ -320,6 +321,7 @@ hev_config_parse_doc (yaml_document_t *doc)
 {
     yaml_node_t *root;
     yaml_node_pair_t *pair;
+    int min_task_stack_size;
 
     root = yaml_document_get_root_node (doc);
     if (!root || YAML_MAPPING_NODE != root->type)
@@ -352,10 +354,14 @@ hev_config_parse_doc (yaml_document_t *doc)
             return -1;
     }
 
+    min_task_stack_size = TASK_STACK_SIZE;
 #ifdef _WIN32
-    if (task_stack_size < 16384)
-        task_stack_size = 16384;
+    min_task_stack_size += 8192;
 #endif
+    min_task_stack_size += UDP_BUF_SIZE * 2 * udp_copy_buffer_nums;
+
+    if (task_stack_size < min_task_stack_size)
+        task_stack_size = min_task_stack_size;
 
     return 0;
 }
@@ -367,7 +373,7 @@ hev_config_reset (void)
     listen_ipv6_only = 0;
     udp_listen_port_beg = 0;
     udp_listen_port_mod = 0;
-    task_stack_size = 8192;
+    task_stack_size = 0;
     udp_recv_buffer_size = 524288;
     udp_copy_buffer_nums = 10;
     connect_timeout = 10000;
