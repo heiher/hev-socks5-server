@@ -217,6 +217,18 @@ class UdpTest(ServerTestCase):
             self.proxy, self.t4, self.bed.P_CTRL, "udp-sink").split())
         self.assertEqual((n, pk), (10, 1))
 
+    def test_resume_after_idle_release(self):
+        # an idle session releases its stack after 1 s, it must still relay
+        # in both directions afterwards, again after a second release
+        for mode in MODES:
+            with self.subTest(mode=mode):
+                u = self.session(mode)
+                for i in range(3):
+                    p = os.urandom(1000)
+                    u.sendto(p, self.t4, self.bed.P_ECHO)
+                    self.assertEqual(u.recvfrom(3.0)[0], p)
+                    time.sleep(1.5)
+
     def test_tcp_still_works(self):
         u = self.session("udp")
         s = self.connect(self.t4, self.bed.P_ECHO)
