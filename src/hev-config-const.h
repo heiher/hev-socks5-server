@@ -11,7 +11,7 @@
 #define __HEV_CONFIG_CONST_H__
 
 #define MAJOR_VERSION (2)
-#define MINOR_VERSION (14)
+#define MINOR_VERSION (15)
 #define MICRO_VERSION (0)
 
 #define TASK_STACK_SIZE (8192)
