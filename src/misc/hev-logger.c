@@ -94,13 +94,24 @@ hev_logger_log (HevLoggerLevel level, const char *fmt, ...)
         break;
     }
 
-    time (&now);
-    ti = localtime (&now);
+    {
+        struct tm ti_buf;
+        time (&now);
+#ifdef _WIN32
+        ti = (localtime_s (&ti_buf, &now) == 0) ? &ti_buf : NULL;
+#else
+        ti = localtime_r (&now, &ti_buf);
+#endif
 
-    /* Gather the whole line in one buffer, so that it is written atomically. */
-    len = snprintf (buf, 64, "[%04u-%02u-%02u %02u:%02u:%02u] [%c] ",
-                    1900 + ti->tm_year, 1 + ti->tm_mon, ti->tm_mday,
-                    ti->tm_hour, ti->tm_min, ti->tm_sec, lc);
+        /* Gather the whole line in one buffer, so that it is written atomically. */
+        if (ti) {
+            len = snprintf (buf, 64, "[%04u-%02u-%02u %02u:%02u:%02u] [%c] ",
+                            1900 + ti->tm_year, 1 + ti->tm_mon, ti->tm_mday,
+                            ti->tm_hour, ti->tm_min, ti->tm_sec, lc);
+        } else {
+            len = snprintf (buf, 64, "[0000-00-00 00:00:00] [%c] ", lc);
+        }
+    }
 
     /* Reserve one byte for the trailing newline. */
     size = sizeof (buf) - len - 1;

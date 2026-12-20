@@ -34,6 +34,9 @@ int hev_logger_init (HevLoggerLevel level, const char *path);
 void hev_logger_fini (void);
 
 int hev_logger_enabled (HevLoggerLevel level);
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__ ((format (printf, 2, 3)))
+#endif
 void hev_logger_log (HevLoggerLevel level, const char *fmt, ...);
 
 #endif /* __HEV_LOGGER_H__ */
