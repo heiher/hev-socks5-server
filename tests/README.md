@@ -15,9 +15,10 @@ tests/run.sh list              # list tests / benchmarks
 Options: `-b BIN` use an existing binary (default: `make`), `--no-build` do
 not run `make`, `-k NAME` select tests/benchmarks by substring (repeatable),
 `-x` stop at first failure, `-v` verbose, `-d SECONDS` per-measurement
-duration (default 3, `BENCH_DURATION`). Results are printed as they are
-measured; when `GITHUB_STEP_SUMMARY` is set the tables are also appended to
-the job summary.
+duration (default 3, `BENCH_DURATION`). `HEVTEST_SLOW=1` also runs the slow
+tests (a session outliving the client's TIME-WAIT, ~2 min). Results are
+printed as they are measured; when `GITHUB_STEP_SUMMARY` is set the tables
+are also appended to the job summary.
 
 Functional and benchmark runs are separate commands, so a CI job can run them
 independently. The exit code is non-zero if a functional test fails.
@@ -55,7 +56,9 @@ tests/hevtest/             framework
   platform/base.py         platform-neutral testbed definition (topology)
   platform/linux.py        Linux back-end (network namespaces + veth)
   client.py                SOCKS5 client (what an application would do)
-  targets.py               echo/sink/source/reflect/whoami services
+  targets.py               echo/sink/source/reflect/whoami/script services;
+                           the script service runs steps (send, read,
+                           shutwr, rst, ...) and reports via ctrl
   case.py config.py benchlib.py report.py build.py
 tests/functional/test_*.py unittest cases, one server instance per test
 tests/bench/bench_*.py     benchmarks: run(bed, report, args)

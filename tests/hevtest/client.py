@@ -3,6 +3,7 @@ extensions (``FWD UDP`` = UDP in TCP).  It behaves like an ordinary
 application; nothing here knows the server's internals."""
 import hashlib
 import os
+import random
 import socket
 import struct
 import threading
@@ -379,3 +380,59 @@ def wait_for(pred, timeout=5.0, step=0.02):
             return True
         time.sleep(step)
     return pred()
+
+
+# ------------------------------------------------------ script target
+
+def pattern(seed, n):
+    """Same bytes as targets.pattern(seed, n)."""
+    return random.Random(seed).randbytes(n)
+
+
+def digest(data):
+    return "%d %s" % (len(data), hashlib.sha256(data).hexdigest())
+
+
+_token = [int.from_bytes(os.urandom(3), "big") << 16]
+
+
+def new_token():
+    _token[0] += 1
+    return _token[0]
+
+
+def script(proxy, host, port, token, steps, timeout=10.0, **kw):
+    """Connect to the script target via ``proxy`` and start ``steps``."""
+    s = connect(proxy, host, port, timeout=timeout, **kw)
+    try:
+        s.sendall(("%d %s\n" % (token, ",".join(steps))).encode())
+    except BaseException:
+        s.close()
+        raise
+    return s
+
+
+def script_result(proxy, host, port, token, timeout=10.0):
+    """Outcome of a script (see targets.h_script), "PENDING" if it has not
+    finished within ``timeout``."""
+    return tcp_ctrl(proxy, host, port, "result %d %g" % (token, timeout),
+                    timeout=timeout + 5.0)
+
+
+def recv_all(s):
+    """Read to EOF; returns (data, how) with how "eof" or the error name."""
+    buf = bytearray()
+    while True:
+        try:
+            d = s.recv(1 << 20)
+        except OSError as e:
+            return bytes(buf), type(e).__name__
+        if not d:
+            return bytes(buf), "eof"
+        buf += d
+
+
+def reset(s):
+    """Close with an RST."""
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+    s.close()

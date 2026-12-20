@@ -111,6 +111,8 @@ class Bed:
     P_SOURCE = 7003
     P_DIGEST = 7004
     P_COUNT = 7005
+    P_SCRIPT = 7008                   # TCP: scripted peer (targets.h_script)
+    P_BANNER = 7009                   # TCP: speaks first, then echo
     P_REFLECT = 7006                  # UDP: answers from another port
     P_REFLECT_FROM = 7007
     P_WHOAMI = 7010                   # answers with the peer address it sees
@@ -219,6 +221,17 @@ class Bed:
         raise NotImplementedError
 
     def nofile_limit(self, pid):
+        raise NotImplementedError
+
+    def fd_count(self, pid):
+        """Number of open file descriptors of a process."""
+        raise NotImplementedError
+
+    def sysctl(self, side, key, value=None):
+        """Read (and with ``value``, set) a network sysctl such as
+        ``net.ipv4.tcp_wmem`` in the "client", "server" or "remote"
+        environment.  Returns the previous value, or None where it can't
+        be changed."""
         raise NotImplementedError
 
     def listening(self, pid, proto, port):
