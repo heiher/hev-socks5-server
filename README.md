@@ -320,6 +320,7 @@ APP_CFLAGS := -DPKGNAME=hev/socks5 -DCLSNAME=Socks5Service
 ## Contributors
 
 * **ammar faizi** - https://github.com/ammarfaizi2
+* **coboliqcom** - https://github.com/coboliqcom
 * **hev** - https://hev.cc
 * **pexcn** - <i@pexcn.me>
 
