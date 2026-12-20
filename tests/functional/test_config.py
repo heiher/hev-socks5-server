@@ -296,4 +296,6 @@ class LogTest(ServerTestCase):
         self.assertRejected(client.connect, self.proxy, self.t4,
                             self.bed.P_ECHO, user="a", pw="wrong")
         time.sleep(0.2)
-        self.assertIn("wrong", srv.log())
+        log = srv.log()
+        self.assertIn("auth user: a failed", log)
+        self.assertNotIn("wrong", log)  # the password is never logged
