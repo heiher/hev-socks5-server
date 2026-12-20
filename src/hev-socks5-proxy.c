@@ -134,6 +134,11 @@ hev_socks5_proxy_load (void)
     } else {
         HevSocks5UserMark *user;
 
+        if (!name || !pass) {
+            LOG_E ("socks5 proxy auth username/password missing");
+            return -1;
+        }
+
         user = hev_socks5_user_mark_new (name, strlen (name), pass,
                                          strlen (pass), 0);
         if (user)

@@ -222,11 +222,14 @@ hev_config_parse_auth (yaml_document_t *doc, yaml_node_t *base)
             file = value;
     }
 
-    if (file) {
+    if (file && file[0] != '\0') {
         strncpy (auth_file, file, 1023);
+        auth_file[1023] = '\0';
     } else if (user && pass) {
         strncpy (username, user, 255);
+        username[255] = '\0';
         strncpy (password, pass, 255);
+        password[255] = '\0';
     }
 
     return 0;
