@@ -1,7 +1,7 @@
 /*
  ============================================================================
  Name        : hev-misc.h
- Authors     : Heiher <r@hev.cc>
+ Authors     : hev <git@hev.cc>
  Copyright   : Copyright (c) 2022 - 2024 everyone.
  Description : Misc
  ============================================================================

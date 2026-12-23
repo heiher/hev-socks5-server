@@ -1,7 +1,7 @@
 /*
  ============================================================================
  Name        : hev-logger.h
- Author      : Heiher <r@hev.cc>
+ Author      : hev <git@hev.cc>
  Copyright   : Copyright (c) 2019 - 2021 hev
  Description : Logger
  ============================================================================

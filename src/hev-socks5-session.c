@@ -1,7 +1,7 @@
 /*
  ============================================================================
  Name        : hev-socks5-session.c
- Author      : Heiher <r@hev.cc>
+ Author      : hev <git@hev.cc>
  Copyright   : Copyright (c) 2017 - 2024 hev
  Description : Socks5 Session
  ============================================================================

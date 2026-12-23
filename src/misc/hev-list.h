@@ -1,7 +1,7 @@
 /*
  ============================================================================
  Name        : hev-list.h
- Authors     : Heiher <r@hev.cc>
+ Authors     : hev <git@hev.cc>
  Copyright   : Copyright (c) 2019 everyone.
  Description : Double-linked List
  ============================================================================
