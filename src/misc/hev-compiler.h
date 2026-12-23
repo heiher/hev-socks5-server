@@ -2,7 +2,7 @@
  ============================================================================
  Name        : hev-compiler.h
  Author      : hev <git@hev.cc>
- Copyright   : Copyright (c) 2019 everyone.
+ Copyright   : Copyright (c) 2019 - 2024 hev
  Description : Compiler
  ============================================================================
  */

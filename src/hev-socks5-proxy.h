@@ -2,7 +2,7 @@
  ============================================================================
  Name        : hev-socks5-proxy.h
  Author      : hev <git@hev.cc>
- Copyright   : Copyright (c) 2017 - 2021 hev
+ Copyright   : Copyright (c) 2017 - 2024 hev
  Description : Socks5 Proxy
  ============================================================================
  */

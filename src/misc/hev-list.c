@@ -2,7 +2,7 @@
  ============================================================================
  Name        : hev-list.c
  Authors     : hev <git@hev.cc>
- Copyright   : Copyright (c) 2019 everyone.
+ Copyright   : Copyright (c) 2019 - 2021 hev
  Description : Double-linked List
  ============================================================================
  */
