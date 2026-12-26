@@ -78,7 +78,7 @@ really went through the server. The server also resolves a few names
 Create `hevtest/platform/<name>.py` with a `Bed` class deriving from
 `base.Bed` (set up the environments, `spawn_server_env`/`spawn_remote_env`,
 `enter_client`, `wait_listen`, `watch_mark`/`mark_packets`, `proc_stats`,
-`nofile_limit`, `listening`) and register it in
+`nofile_limit`, `listening`, `refuse_udp_gso`) and register it in
 `hevtest/platform/__init__.py`. Tests and benchmarks use only the `Bed` API.
 Then add an entry to the `Tests` matrix in `.github/workflows/ci.yml`.
 Tests that cannot work on a platform call `self.require(cond, why)`.

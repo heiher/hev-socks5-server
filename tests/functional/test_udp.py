@@ -113,6 +113,24 @@ class UdpTest(ServerTestCase):
                 self.assertGreaterEqual(len(got), 45)
                 self.assertTrue(got <= set(msgs))
 
+    def test_burst_without_udp_gso(self):
+        self.addCleanup(self.bed.refuse_udp_gso, False)
+        self.require(self.bed.refuse_udp_gso(True), "no IPsec support")
+        for host in (self.t4, self.t6):
+            u = self.session("udp")
+            for i in range(5):
+                sent = {os.urandom(1200) for _ in range(10)}
+                for p in sent:
+                    u.sendto(p, host, self.bed.P_ECHO)
+                got = set()
+                try:
+                    while len(got) < len(sent):
+                        got.add(u.recvfrom(3.0)[0])
+                except socket.timeout:
+                    pass
+                with self.subTest(host=host, burst=i):
+                    self.assertEqual(len(got & sent), len(sent))
+
     def test_concurrent_associations(self):
         for mode in MODES:
             with self.subTest(mode=mode):
